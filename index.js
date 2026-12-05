@@ -65,8 +65,7 @@ async function startBot() {
 
 > *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME} | ${OWNER_NAME}*
 `;
-            await sock.sendMessage(from, { image: { url: MENU_IMAGE }, caption: menuText }, { quoted: m });
-        }
+            await sock.sendMessage(from, { text: menuText }, { quoted: m });
 
         if (cmd === '.ping') {
             await sock.sendMessage(from, { text: `🏓 *Pong!* \n> SHIKI-BOT is Online 🔥` }, { quoted: m });
