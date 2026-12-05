@@ -57,7 +57,7 @@ async function startBot() {
 ╰─────────────────
 
 ╭───〔 *MAIN MENU* 〕───
-│  • .menu - මේ Menu එක
+│  • .menu -menu
 │  • .ping - Speed එක බලන්න
 │  • .hi - Hi කියන්න
 │  • .owner - Owner ගේ Number එක
