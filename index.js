@@ -5,7 +5,7 @@ const qrcode = require('qrcode-terminal');
 const BOT_NAME = "SHIKI-BOT";
 const OWNER_NAME = "THE KIRA";
 // මෙතනට ඔයාගේ Catbox Photo Link එක දාන්න
-const MENU_IMAGE = "https://files.catbox.moe/PASTE_HERE.jpg";
+const MENU_IMAGE = "https://files.catbox.moe/u5pqpt.jpg";
 
 async function startBot() {
     const { state, saveCreds } = await useMultiFileAuthState('session');
