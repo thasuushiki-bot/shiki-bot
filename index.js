@@ -45,25 +45,21 @@ async function startBot() {
             const uptime = process.uptime();
             const hours = Math.floor(uptime / 3600);
             const mins = Math.floor((uptime % 3600) / 60);
-            const menuText = `
-╭───〔 *${BOT_NAME}* 〕───
-│
-│  👤 *Owner :* ${OWNER_NAME}
-│  🤖 *Bot :* ${BOT_NAME}
-│  ⚡ *Prefix :* .
-│  🕒 *Uptime :* ${hours}h ${mins}m
-│  📊 *Version :* 1.0.0
-│
-╰─────────────────
+*           const menuText = `╭─「 *SHIKI-BOT* 」─
+│ 🤖 *Bot :* SHIKI-BOT
+│ 👑 *Owner :* THE KIRA
+│ ⚡ *Prefix :* .
+│ 🕒 *Uptime :* ${hours}h ${mins}m
+│ 📦 *Version :* 1.0.0
+╰───────────────
 
-╭───〔 *MAIN MENU* 〕───
-│  • .menu -menu
-│  • .ping - Speed එක බලන්න
-│  • .hi - Hi කියන්න
-│  • .owner - Owner ගේ Number එක
-╰─────────────────
-
-> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${BOT_NAME} | ${OWNER_NAME}*
+╭─「 *MAIN MENU* 」─
+│ • .menu - Menu එක
+│ • .ping - Speed එක
+│ • .hi - Hi කියන්න
+│ • .owner - Owner Number එක
+╰───────────────
+> *POWERED BY SHIKI-BOT*`;
 `;
             await sock.sendMessage(from, { text: menuText }, { quoted: m });
 
