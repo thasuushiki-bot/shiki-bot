@@ -1,73 +1,81 @@
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys');
 const pino = require('pino');
-const qrcode = require('qrcode-terminal');
-
-const BOT_NAME = "SHIKI-BOT";
-const OWNER_NAME = "THE KIRA";
-// මෙතනට ඔයාගේ Catbox Photo Link එක දාන්න
-const MENU_IMAGE = "https://files.catbox.moe/u5pqpt.jpg";
 
 async function startBot() {
     const { state, saveCreds } = await useMultiFileAuthState('session');
+    
     const sock = makeWASocket({
         logger: pino({ level: 'silent' }),
         auth: state,
         printQRInTerminal: false,
-        browser: ['Shiki-Bot', 'Chrome', '1.0']
+        browser: ['SHIKI-BOT', 'Chrome', '1.0.0']
     });
 
     sock.ev.on('creds.update', saveCreds);
 
     sock.ev.on('connection.update', (update) => {
-        const { connection, lastDisconnect, qr } = update;
-        if (qr) {
-            console.log('QR CODE Scan කරන්න:');
-            qrcode.generate(qr, { small: true });
-        }
+        const { connection, lastDisconnect } = update;
         if (connection === 'close') {
-            const shouldReconnect = (lastDisconnect.error)?.output?.statusCode !== DisconnectReason.loggedOut;
-            console.log('Connection closed, reconnecting...', shouldReconnect);
+            const shouldReconnect = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut;
+            console.log('Connection closed, reconnecting:', shouldReconnect);
             if (shouldReconnect) startBot();
         } else if (connection === 'open') {
-            console.log('✅ Shiki-Bot Connected!');
+            console.log('Shiki-Bot Connected!');
         }
     });
 
-    // ===== MENU & COMMANDS =====
     sock.ev.on('messages.upsert', async ({ messages }) => {
-        const m = messages[0];
-        if (!m.message || m.key.fromMe) return;
-        const text = m.message.conversation || m.message.extendedTextMessage?.text || "";
-        const cmd = text.trim().toLowerCase();
-        const from = m.key.remoteJid;
+        const msg = messages[0];
+        if (!msg.message || msg.key.fromMe) return;
 
+        const from = msg.key.remoteJid;
+        const body = msg.message.conversation || msg.message.extendedTextMessage?.text || "";
+        const cmd = body.trim().toLowerCase();
+
+        console.log(`Message: ${body} From: ${from}`);
+
+        // ===== MENU WITH LOGO =====
         if (cmd === '.menu' || cmd === '.help' || cmd === 'menu') {
-            const uptime = process.uptime();
-            const hours = Math.floor(uptime / 3600);
-            const mins = Math.floor((uptime % 3600) / 60);
-*           const menuText = `╭─「 *SHIKI-BOT* 」─
-│ 🤖 *Bot :* SHIKI-BOT
-│ 👑 *Owner :* THE KIRA
-│ ⚡ *Prefix :* .
-│ 🕒 *Uptime :* ${hours}h ${mins}m
-│ 📦 *Version :* 1.0.0
+            const menuText = `╭─「 *SHIKI-BOT* 」─
+│
+│  *OWNER:* SHIKI
+│  *PREFIX:* .
+│  *STATUS:* ONLINE ✅
+│
+├─「 *MAIN MENU* 」
+│
+│  ▸ .ping - Speed Check
+│  ▸ .menu - This Menu
+│  ▸ .alive - Bot Alive?
+│  ▸ .owner - Owner Info
+│
 ╰───────────────
-
-╭─「 *MAIN MENU* 」─
-│ • .menu - Menu එක
-│ • .ping - Speed එක
-│ • .hi - Hi කියන්න
-│ • .owner - Owner Number එක
-╰───────────────
-> *POWERED BY SHIKI-BOT*`;
-`;
-            await sock.sendMessage(from, { text: menuText }, { quoted: m });
-
-        if (cmd === '.ping') {
-            await sock.sendMessage(from, { text: `🏓 *Pong!* \n> SHIKI-BOT is Online 🔥` }, { quoted: m });
+> *SHIKI-BOT © 2026*`;
+            try {
+                await sock.sendMessage(from, {
+                    image: { url: 'https://files.catbox.moe/u5pqpt.jpg' },
+                    caption: menuText
+                });
+                console.log('Menu with Logo Sent!');
+            } catch (e) {
+                console.log('Logo Failed, Sending Text Only:', e.message);
+                await sock.sendMessage(from, { text: menuText });
+            }
         }
-        if (cmd === '.hi' || cmd === 'hi') {
-            await sock.sendMessage(from, { text: `👋 Hi! මම *SHIKI-BOT* \nOwner: *THE KIRA* \n.menu කියලා ගහලා බලන්න!` }, { quoted: m });
+
+        // ===== PING =====
+        if (cmd === '.ping') {
+            await sock.sendMessage(from, { text: 'Pong! 🏓\nBot is Working!' });
+        }
+
+        // ===== ALIVE =====
+        if (cmd === '.alive') {
+            await sock.sendMessage(from, { text: 'SHIKI-BOT is Alive! 🤖✅' });
+        }
+
+        // ===== OWNER =====
+        if (cmd === '.owner') {
+            await sock.sendMessage(from, { text: 'Owner: SHIKI 👑' });
         }
     });
 }
